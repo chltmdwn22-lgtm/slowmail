@@ -60,4 +60,463 @@
     html[data-theme="dark"] {
       --bg-page: #181715;
       --bg-paper: #201E1C;
-      --bg-subtle: #2A272
+      --bg-subtle: #2A2724;
+      --text-main: #EFECE6;
+      --text-muted: #A9A298;
+      --text-faint: #756F67;
+      --border-line: #34302C;
+      --border-strong: #4A453F;
+      --btn-bg: #EFECE6;
+      --btn-text: #181715;
+      --btn-hover: #DDD8CE;
+      --chip-active-bg: #EFECE6;
+      --chip-active-text: #181715;
+      --badge-bg: #2E2B27;
+      --badge-text: #CFC9BE;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Noto Sans KR', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-letter {
+      font-family: 'Gowun Batang', serif;
+    }
+
+    .composer-sheet {
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-line);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .row-divider {
+      border-bottom: 1px solid var(--border-line);
+    }
+
+    .field-input {
+      background: transparent;
+      color: var(--text-main);
+      outline: none;
+      width: 100%;
+    }
+
+    .date-chip {
+      border: 1px solid var(--border-line);
+      color: var(--text-muted);
+      background-color: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .date-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .date-chip.active {
+      background-color: var(--chip-active-bg);
+      color: var(--chip-active-text);
+      border-color: var(--chip-active-bg);
+    }
+
+    .btn-primary {
+      background-color: var(--btn-bg);
+      color: var(--btn-text);
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--btn-hover);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      background-color: transparent;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .theme-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .theme-dot.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--bg-paper), 0 0 0 3px var(--text-main);
+    }
+
+    /* Send Animation (Paper into Envelope) */
+    .send-overlay {
+      background-color: var(--bg-page);
+      transition: opacity 0.25s ease;
+    }
+
+    .envelope-stage {
+      perspective: 900px;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 220px;
+      height: 140px;
+      transform-origin: center center;
+    }
+
+    .envelope-letter {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: -36px;
+      height: 98px;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 1;
+      animation: letterSlideIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .envelope-line {
+      height: 3px;
+      background-color: var(--border-strong);
+      border-radius: 2px;
+      opacity: 0.7;
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .envelope-body::before,
+    .envelope-body::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+
+    .envelope-body::before {
+      left: 0;
+      border-width: 72px 0 0 112px;
+      border-color: transparent transparent transparent var(--bg-paper);
+      opacity: 0.55;
+    }
+
+    .envelope-body::after {
+      right: 0;
+      border-width: 0 0 72px 112px;
+      border-color: transparent transparent var(--bg-paper) transparent;
+      opacity: 0.72;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 0;
+      border-left: 110px solid transparent;
+      border-right: 110px solid transparent;
+      border-top: 76px solid var(--bg-paper);
+      transform-origin: top center;
+      transform: rotateX(180deg);
+      z-index: 3;
+      filter: drop-shadow(0 1px 0 var(--border-strong));
+      animation: flapClose 0.42s 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    .envelope-box.is-sending {
+      animation: envelopeFlyUp 0.62s 0.85s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes letterSlideIn {
+      0% { transform: translateY(-28px); opacity: 0.9; }
+      100% { transform: translateY(42px); opacity: 1; }
+    }
+
+    @keyframes flapClose {
+      0% { transform: rotateX(180deg); z-index: 1; }
+      100% { transform: rotateX(0deg); z-index: 4; }
+    }
+
+    @keyframes envelopeFlyUp {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-130px) scale(0.86); opacity: 0; }
+    }
+
+    /* Native date input styling */
+    input[type="date"] {
+      color-scheme: light;
+    }
+    html[data-theme="dark"] input[type="date"] {
+      color-scheme: dark;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Minimal Top Header -->
+  <header class="w-full max-w-2xl mx-auto px-5 pt-7 pb-4 flex items-center justify-between">
+    <button type="button" id="brandBtn" class="text-sm font-medium tracking-wider" style="color: var(--text-main);">
+      느린메일
+    </button>
+    <nav class="flex items-center gap-4 text-xs" style="color: var(--text-muted);">
+      <button type="button" id="navWriteBtn" class="hover:underline">편지 쓰기</button>
+      <button type="button" id="navInboxBtn" class="hover:underline">
+        보낸 편지함 (<span id="inboxCount">0</span>)
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-2xl mx-auto px-5 pb-16">
+
+    <!-- 1. WRITE VIEW -->
+    <section id="writeView">
+      <!-- Centered Slogan -->
+      <div class="text-center mt-4 mb-8">
+        <h1 class="font-serif-letter text-xl sm:text-2xl font-normal tracking-tight mb-2" style="color: var(--text-main);">
+          지금 이 순간의 온도를 담아 보내세요.
+        </h1>
+        <p class="text-xs sm:text-sm font-light" style="color: var(--text-muted);">
+          오늘 적은 이야기는 그날까지 안전하게 보관되어, 선택한 날짜에 도착해요.
+        </p>
+      </div>
+
+      <!-- Email-like Single Composer Sheet -->
+      <form id="letterForm" class="composer-sheet" novalidate>
+        <!-- Recipient Row -->
+        <div class="row-divider px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+          <label for="recipientInput" class="text-xs w-28 shrink-0" style="color: var(--text-muted);">받는 사람</label>
+          <input id="recipientInput" type="email" autocomplete="email" class="field-input text-sm" required />
+        </div>
+
+        <!-- Sender Row (Optional) -->
+        <div class="row-divider px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+          <label for="senderInput" class="text-xs w-28 shrink-0" style="color: var(--text-muted);">보내는 사람 (선택)</label>
+          <input id="senderInput" type="text" maxlength="40" class="field-input text-sm" />
+        </div>
+
+        <!-- Arrival Date Row -->
+        <div class="row-divider px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+          <label for="dateInput" class="text-xs w-28 shrink-0" style="color: var(--text-muted);">도착 날짜</label>
+          <div class="flex flex-wrap items-center gap-2 w-full">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-months="6" class="date-chip text-xs px-2.5 py-1">6개월 뒤</button>
+              <button type="button" data-months="12" class="date-chip text-xs px-2.5 py-1 active">1년 뒤</button>
+              <button type="button" data-months="36" class="date-chip text-xs px-2.5 py-1">3년 뒤</button>
+            </div>
+            <input id="dateInput" type="date" class="field-input text-xs sm:w-auto ml-auto sm:ml-2 py-1" required />
+          </div>
+        </div>
+
+        <!-- Subject Row -->
+        <div class="row-divider px-5 py-3 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+          <label for="titleInput" class="text-xs w-28 shrink-0" style="color: var(--text-muted);">제목</label>
+          <input id="titleInput" type="text" maxlength="100" class="field-input text-sm font-serif-letter" required />
+        </div>
+
+        <!-- Theme Bar tucked neatly above textarea -->
+        <div class="px-5 pt-3 pb-1 flex items-center justify-end gap-2">
+          <button type="button" class="theme-dot active" data-theme-set="ivory" title="아이보리" style="background-color: #F3EFE6;"></button>
+          <button type="button" class="theme-dot" data-theme-set="white" title="화이트" style="background-color: #FFFFFF;"></button>
+          <button type="button" class="theme-dot" data-theme-set="dark" title="다크" style="background-color: #201E1C;"></button>
+        </div>
+
+        <!-- Body Textarea -->
+        <div class="px-5 pb-4">
+          <textarea
+            id="bodyInput"
+            rows="12"
+            class="field-input font-serif-letter text-sm sm:text-base leading-8 resize-y"
+            required
+          ></textarea>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="px-5 py-3.5 flex items-center justify-between" style="border-top: 1px solid var(--border-line);">
+          <span id="draftStatus" class="text-xs" style="color: var(--text-faint);"></span>
+          <div class="flex items-center gap-4">
+            <span id="charCount" class="text-xs tabular-nums" style="color: var(--text-faint);">0자</span>
+            <button type="submit" id="sendBtn" class="btn-primary text-xs sm:text-sm font-medium px-5 py-2">
+              보내기
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <p id="errorMsg" class="text-xs mt-3 text-center hidden" style="color: #B94A48;"></p>
+    </section>
+
+    <!-- 2. COMPLETE VIEW -->
+    <section id="completeView" class="hidden text-center pt-10">
+      <div class="composer-sheet px-6 py-12">
+        <p class="text-xs tracking-widest mb-3" style="color: var(--text-faint);">전송 예약 완료</p>
+        <h2 class="font-serif-letter text-xl sm:text-2xl mb-3" style="color: var(--text-main);">
+          편지가 예약되었습니다.
+        </h2>
+        <p id="completeSummary" class="text-xs sm:text-sm leading-relaxed mb-8" style="color: var(--text-muted);"></p>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <button type="button" id="newLetterBtn" class="btn-primary text-xs px-5 py-2.5">새 편지 쓰기</button>
+          <button type="button" id="shareBtn" class="btn-secondary text-xs px-5 py-2.5">친구에게 링크 공유하기</button>
+          <button type="button" id="goInboxBtn" class="btn-secondary text-xs px-5 py-2.5">보낸 편지함 확인하기</button>
+        </div>
+        <p id="shareFeedback" class="text-xs mt-3 h-4" style="color: var(--text-muted);"></p>
+      </div>
+
+      <!-- Coupang Partners Banner Slot (Only shown on completion screen) -->
+      <div class="mt-10 pt-6" style="border-top: 1px dashed var(--border-line);">
+        <div class="py-5 px-4 text-xs" style="background-color: var(--bg-subtle); color: var(--text-faint);">
+          이곳에 쿠팡파트너스 배너 코드를 삽입하세요.
+        </div>
+        <p class="text-[11px] mt-2" style="color: var(--text-faint);">
+          이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. INBOX VIEW -->
+    <section id="inboxView" class="hidden pt-4">
+      <div class="text-center mb-8">
+        <h2 class="font-serif-letter text-xl mb-1.5" style="color: var(--text-main);">보낸 편지함</h2>
+        <p class="text-xs" style="color: var(--text-muted);">
+          예약된 편지는 도착 예정일 전까지 열람할 수 없습니다.
+        </p>
+      </div>
+
+      <div id="inboxList" class="composer-sheet divide-y" style="border-color: var(--border-line);"></div>
+    </section>
+  </main>
+
+  <!-- Sending Animation Overlay -->
+  <div id="sendOverlay" class="send-overlay fixed inset-0 z-50 hidden flex-col items-center justify-center px-6">
+    <div class="envelope-stage mb-6">
+      <div id="envelopeBox" class="envelope-box">
+        <div class="envelope-letter">
+          <div class="envelope-line w-1/2"></div>
+          <div class="envelope-line w-full"></div>
+          <div class="envelope-line w-4/5"></div>
+          <div class="envelope-line w-2/3"></div>
+        </div>
+        <div class="envelope-body"></div>
+        <div class="envelope-flap"></div>
+      </div>
+    </div>
+    <p class="font-serif-letter text-sm" style="color: var(--text-muted);">편지를 담는 중입니다…</p>
+  </div>
+
+  <script>
+    const DRAFT_KEY = 'slowmail_draft_v2';
+    const SENT_KEY = 'slowmail_sent_v2';
+    const THEME_KEY = 'slowmail_theme_v2';
+
+    const htmlEl = document.documentElement;
+    const writeView = document.getElementById('writeView');
+    const completeView = document.getElementById('completeView');
+    const inboxView = document.getElementById('inboxView');
+
+    const letterForm = document.getElementById('letterForm');
+    const recipientInput = document.getElementById('recipientInput');
+    const senderInput = document.getElementById('senderInput');
+    const dateInput = document.getElementById('dateInput');
+    const titleInput = document.getElementById('titleInput');
+    const bodyInput = document.getElementById('bodyInput');
+
+    const draftStatus = document.getElementById('draftStatus');
+    const charCount = document.getElementById('charCount');
+    const errorMsg = document.getElementById('errorMsg');
+    const inboxCount = document.getElementById('inboxCount');
+    const inboxList = document.getElementById('inboxList');
+    const completeSummary = document.getElementById('completeSummary');
+    const shareFeedback = document.getElementById('shareFeedback');
+
+    const sendOverlay = document.getElementById('sendOverlay');
+    const envelopeBox = document.getElementById('envelopeBox');
+
+    const dateChips = document.querySelectorAll('.date-chip');
+    const themeDots = document.querySelectorAll('.theme-dot');
+
+    /* Theme Handling */
+    function applyTheme(theme) {
+      const valid = ['ivory', 'white', 'dark'].includes(theme) ? theme : 'ivory';
+      htmlEl.setAttribute('data-theme', valid);
+      localStorage.setItem(THEME_KEY, valid);
+      themeDots.forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.themeSet === valid);
+      });
+    }
+
+    themeDots.forEach(dot => {
+      dot.addEventListener('click', () => applyTheme(dot.dataset.themeSet));
+    });
+
+    /* Date Helpers */
+    function formatDateInput(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addMonthsToToday(months) {
+      const d = new Date();
+      d.setMonth(d.getMonth() + months);
+      return formatDateInput(d);
+    }
+
+    function initDateMin() {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      dateInput.min = formatDateInput(tomorrow);
+    }
+
+    dateChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const months = parseInt(chip.dataset.months, 10);
+        dateInput.value = addMonthsToToday(months);
+        dateChips.forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        saveDraft();
+      });
+    });
+
+    dateInput.addEventListener('change', () => {
+      dateChips.forEach(c => c.classList.remove('active'));
+      saveDraft();
+    });
+
+    /* View Switching */
+    function showView(viewName) {
+      writeView.classList.toggle('hidden', viewName !== 'write');
+      completeView.classList.toggle('hidden', viewName !== 'complete');
+      inboxView.classList.toggle('hidden', viewName !== 'inbox');
+      errorMsg.classList.add('hidden');
+      shareFeedback.textContent = '';
