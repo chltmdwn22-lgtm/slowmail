@@ -137,6 +137,11 @@
       background-color: var(--btn-hover);
     }
 
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-secondary {
       border: 1px solid var(--border-strong);
       color: var(--text-main);
@@ -449,6 +454,10 @@
   </div>
 
   <script>
+    /* Supabase Connection */
+    const SUPABASE_URL = 'https://lwnbcmmnepfmrlrwrqjf.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_wLXQhqkKySYoWIJJmYyTqA_oh-u3Mb2';
+
     const DRAFT_KEY = 'slowmail_draft_v2';
     const SENT_KEY = 'slowmail_sent_v2';
     const THEME_KEY = 'slowmail_theme_v2';
@@ -464,6 +473,7 @@
     const dateInput = document.getElementById('dateInput');
     const titleInput = document.getElementById('titleInput');
     const bodyInput = document.getElementById('bodyInput');
+    const sendBtn = document.getElementById('sendBtn');
 
     const draftStatus = document.getElementById('draftStatus');
     const charCount = document.getElementById('charCount');
@@ -605,7 +615,7 @@
       });
     });
 
-    /* Sent Storage (Demo localStorage) */
+    /* Local Sent History (for user's Sent Box) */
     function getSentLetters() {
       try {
         return JSON.parse(localStorage.getItem(SENT_KEY) || '[]');
@@ -650,6 +660,32 @@
       `).join('');
     }
 
+    /* Save to Supabase */
+    async function saveLetterToSupabase(record) {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/letters`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          recipient: record.recipient,
+          sender: record.sender || null,
+          send_date: record.date,
+          title: record.title,
+          body: record.body,
+          status: 'scheduled'
+        })
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || '저장에 실패했습니다.');
+      }
+    }
+
     /* Submit & Animation */
     function showError(msg) {
       errorMsg.textContent = msg;
@@ -669,7 +705,7 @@
       }, 2100);
     }
 
-    letterForm.addEventListener('submit', e => {
+    letterForm.addEventListener('submit', async e => {
       e.preventDefault();
       errorMsg.classList.add('hidden');
 
@@ -702,25 +738,36 @@
         createdAt: new Date().toISOString()
       };
 
-      playSendAnimation(() => {
-        const list = getSentLetters();
-        list.unshift(newRecord);
-        localStorage.setItem(SENT_KEY, JSON.stringify(list));
-        localStorage.removeItem(DRAFT_KEY);
+      sendBtn.disabled = true;
 
-        recipientInput.value = '';
-        senderInput.value = '';
-        titleInput.value = '';
-        bodyInput.value = '';
-        dateInput.value = addMonthsToToday(12);
-        updateCharCount();
-        updateInboxCount();
+      try {
+        await saveLetterToSupabase(newRecord);
 
-        completeSummary.innerHTML =
-          `<strong>${escapeHtml(recipient)}</strong>님 앞으로<br />` +
-          `<strong>${escapeHtml(date)}</strong>에 도착하도록 예약되었습니다.`;
-        showView('complete');
-      });
+        playSendAnimation(() => {
+          const list = getSentLetters();
+          list.unshift(newRecord);
+          localStorage.setItem(SENT_KEY, JSON.stringify(list));
+          localStorage.removeItem(DRAFT_KEY);
+
+          recipientInput.value = '';
+          senderInput.value = '';
+          titleInput.value = '';
+          bodyInput.value = '';
+          dateInput.value = addMonthsToToday(12);
+          updateCharCount();
+          updateInboxCount();
+
+          completeSummary.innerHTML =
+            `<strong>${escapeHtml(recipient)}</strong>님 앞으로<br />` +
+            `<strong>${escapeHtml(date)}</strong>에 도착하도록 예약되었습니다.`;
+          showView('complete');
+          sendBtn.disabled = false;
+        });
+      } catch (err) {
+        sendBtn.disabled = false;
+        showError('편지 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+        console.error('Supabase insert error:', err);
+      }
     });
 
     /* Init */
